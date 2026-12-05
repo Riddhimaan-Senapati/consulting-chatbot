@@ -6,7 +6,7 @@ Here are the the [Next.Js docs](https://nextjs.org/docs)
 
 ### 1. Prerequisites
 
-Ensure that you have Node.js installed on your machine.
+Ensure that you have [Bun](https://bun.sh) installed on your machine.
 
 ### 2. Navigate to the frontend folder
 
@@ -17,12 +17,12 @@ cd frontend
 ### 3. Install dependencies
 
 ```
-npm i
+bun install
 ```
 ###  4. Run the frontend application
 
 ```
-npm run dev
+bun run dev
 ```
 The code will run at `http://localhost:3000`
 

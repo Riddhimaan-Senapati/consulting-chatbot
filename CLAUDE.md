@@ -52,27 +52,27 @@ uv run pytest
 **Setup:**
 ```bash
 cd frontend
-npm install
+bun install
 ```
 
 **Run development server:**
 ```bash
 cd frontend
-npm run dev
+bun run dev
 # App runs at http://localhost:3000
 ```
 
 **Build for production:**
 ```bash
 cd frontend
-npm run build
-npm start
+bun run build
+bun run start
 ```
 
 **Lint:**
 ```bash
 cd frontend
-npm run lint
+bun run lint
 ```
 
 ### Docker (Full Stack)
@@ -91,14 +91,14 @@ Note: Ensure `backend/.env` exists before running docker-compose (the .env file 
 **Frontend Deployment:**
 ```bash
 cd frontend
-npx vercel deploy --prod --yes
+bunx vercel deploy --prod --yes
 # Production URL: https://consulting-chatbot.vercel.app
 ```
 
 **Backend Deployment:**
 ```bash
 cd backend
-npx vercel deploy --prod --yes
+bunx vercel deploy --prod --yes
 # Production URL: https://consulting-chatbot-backend.vercel.app
 # API Docs: https://consulting-chatbot-backend.vercel.app/docs
 ```
@@ -342,7 +342,7 @@ The DNS query name does not exist: _mongodb._tcp.cluster0.xxxxx.mongodb.net.
 4. **Update Vercel Environment Variable:**
    - Backend project settings → Environment Variables
    - Update `MONGODB_URL` with correct connection string
-   - Redeploy: `cd backend && npx vercel deploy --prod --yes`
+   - Redeploy: `cd backend && bunx vercel deploy --prod --yes`
 
 5. **Test Connection Locally:**
    ```bash
