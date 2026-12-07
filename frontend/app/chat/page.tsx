@@ -65,7 +65,7 @@ export default function Chat() {
     if (transcript) {
       setInput(transcript);
     }
-  }, [transcript]);
+  }, [transcript, setInput]);
 
   // Handle voice send
   const handleVoiceSend = () => {
