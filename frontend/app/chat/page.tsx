@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { Button } from "@/components/ui/button";
 // Added PanelLeftClose and PanelRightClose for the sidebar toggle button
 import { Bot, Send, Home, Mic, MicOff, Volume2, VolumeX, Copy, Check, Download, RefreshCw, ListTodo, PanelLeftClose, PanelRightClose } from "lucide-react";
@@ -28,8 +28,12 @@ interface AnalysisResponse {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000'; // Added API_BASE_URL
 
+// No external store to subscribe to: this is only used to detect client-side hydration.
+const subscribeNoop = () => () => {};
+
 export default function Chat() {
-  const [mounted, setMounted] = useState(false);
+  // Server snapshot is `false` (matches server HTML); client snapshot is `true` after hydration.
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const [messages, setMessages] = useState<Message[]>([
     {
       type: 'bot',
@@ -241,9 +245,8 @@ export default function Chat() {
   // Function to toggle sidebar visibility
   const toggleSidebar = () => setIsSidebarVisible(!isSidebarVisible);
 
-  // Mark component as mounted to avoid SSR hydration issues
+  // Ensure voices are loaded for speech synthesis (mounted state is derived above, no setState needed here)
   useEffect(() => {
-    setMounted(true);
     // Ensure voices are loaded for speech synthesis
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.onvoiceschanged = () => {
