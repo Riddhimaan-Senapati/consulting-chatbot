@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 
 /**
@@ -22,12 +22,16 @@ export function useVoiceDictation(initialValue = '') {
     browserSupportsSpeechRecognition
   } = useSpeechRecognition();
 
-  // Update input field with transcript when voice input changes
-  useEffect(() => {
+  // Update input field with transcript when voice input changes.
+  // Tracks the previous transcript in state and adjusts during render (instead of syncing in an effect).
+  // Starts as null so the first render behaves like the original effect's mount run.
+  const [prevTranscript, setPrevTranscript] = useState<string | null>(null);
+  if (transcript !== prevTranscript) {
+    setPrevTranscript(transcript);
     if (transcript) {
       setInput(transcript);
     }
-  }, [transcript]);
+  }
 
   // Toggle voice recognition
   const toggleListening = useCallback(() => {

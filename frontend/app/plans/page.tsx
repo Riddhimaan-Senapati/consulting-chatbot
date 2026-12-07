@@ -34,6 +34,42 @@ interface Columns {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
+// Fetches plans from the API and groups them into kanban columns by status.
+// Pure with respect to React state, so it can be called from the mount effect.
+async function fetchPlanColumns(): Promise<Columns> {
+  const response = await fetch(`${API_BASE_URL}/plans/`);
+  if (!response.ok) throw new Error('Failed to fetch plans');
+  const plansFromApi: any[] = await response.json(); // Use any[] for initial parsing
+  
+  const newColumns: Columns = {
+    todo: { name: 'To Do', items: [] },
+    inprogress: { name: 'In Progress', items: [] },
+    done: { name: 'Done', items: [] },
+  };
+
+  // Map API response to frontend Plan interface, specifically handling _id to id
+  const mappedPlans: Plan[] = plansFromApi.map(p => ({
+    id: p._id, // Map _id to id
+    title: p.title,
+    description: p.description,
+    status: p.status,
+    created_at: p.created_at,
+    updated_at: p.updated_at,
+  }));
+
+  mappedPlans.forEach(plan => {
+    if (plan.status === 'todo') newColumns.todo.items.push(plan);
+    else if (plan.status === 'inprogress') newColumns.inprogress.items.push(plan);
+    else if (plan.status === 'done') newColumns.done.items.push(plan);
+    // Add a fallback or warning for plans with unexpected status
+    else {
+      console.warn(`Plan with id ${plan.id} has unknown status: ${plan.status}`);
+    }
+  });
+  return newColumns;
+}
+
+
 const PlansPage = () => {
   const { speakingId, speak, stop } = useTextToSpeech();
   const [columns, setColumns] = useState<Columns>({
@@ -53,39 +89,11 @@ const PlansPage = () => {
     resetTranscript
   } = useVoiceDictation('');
 
+  // Refetch from event handlers: shows the loading state, then reloads plans.
   const fetchPlans = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/plans/`);
-      if (!response.ok) throw new Error('Failed to fetch plans');
-      const plansFromApi: any[] = await response.json(); // Use any[] for initial parsing
-      
-      const newColumns: Columns = {
-        todo: { name: 'To Do', items: [] },
-        inprogress: { name: 'In Progress', items: [] },
-        done: { name: 'Done', items: [] },
-      };
-
-      // Map API response to frontend Plan interface, specifically handling _id to id
-      const mappedPlans: Plan[] = plansFromApi.map(p => ({
-        id: p._id, // Map _id to id
-        title: p.title,
-        description: p.description,
-        status: p.status,
-        created_at: p.created_at,
-        updated_at: p.updated_at,
-      }));
-
-      mappedPlans.forEach(plan => {
-        if (plan.status === 'todo') newColumns.todo.items.push(plan);
-        else if (plan.status === 'inprogress') newColumns.inprogress.items.push(plan);
-        else if (plan.status === 'done') newColumns.done.items.push(plan);
-        // Add a fallback or warning for plans with unexpected status
-        else {
-          console.warn(`Plan with id ${plan.id} has unknown status: ${plan.status}`);
-        }
-      });
-      setColumns(newColumns);
+      setColumns(await fetchPlanColumns());
     } catch (error) {
       console.error("Error fetching plans:", error);
       // Handle error display to user if necessary
@@ -94,9 +102,16 @@ const PlansPage = () => {
     }
   }, []);
 
+  // Initial load on mount. State is only set from promise callbacks, never synchronously in the effect body.
   useEffect(() => {
-    fetchPlans();
-  }, [fetchPlans]);
+    fetchPlanColumns()
+      .then(setColumns)
+      .catch((error) => {
+        console.error("Error fetching plans:", error);
+        // Handle error display to user if necessary
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const addPlan = async () => {
     if (input.trim() === '') return;

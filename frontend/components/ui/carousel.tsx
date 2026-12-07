@@ -106,12 +106,22 @@ const Carousel = React.forwardRef<
       setApi(api);
     }, [api, setApi]);
 
+    // Sync scroll state once the embla api becomes available. Adjusts state during render
+    // (guarded by the previous api) instead of calling setState inside an effect.
+    const [prevApi, setPrevApi] = React.useState<CarouselApi>();
+    if (api !== prevApi) {
+      setPrevApi(api);
+      if (api) {
+        setCanScrollPrev(api.canScrollPrev());
+        setCanScrollNext(api.canScrollNext());
+      }
+    }
+
     React.useEffect(() => {
       if (!api) {
         return;
       }
 
-      onSelect(api);
       api.on('reInit', onSelect);
       api.on('select', onSelect);
 

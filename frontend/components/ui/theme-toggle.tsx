@@ -3,16 +3,16 @@
 import { useTheme } from 'next-themes';
 import { Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+// No external store to subscribe to: this is only used to detect client-side hydration.
+const subscribeNoop = () => () => {};
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  // Avoid hydration mismatch by only rendering after mounting
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Avoid hydration mismatch by only rendering after mounting:
+  // the server snapshot is `false` (matches server HTML), the client snapshot is `true` after hydration.
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   if (!mounted) {
     return null;
