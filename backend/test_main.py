@@ -126,14 +126,23 @@ class DummyCollection:
 @pytest.fixture(autouse=True)
 def patch_dbs(monkeypatch):
     """
-    Replace discussion_collection, user_collection, and plans_collection with DummyCollection.
+    Replace the MongoDB collections with DummyCollection.
+
+    main.py opens MongoDB lazily through get_db_collections(), so that is what
+    gets patched. The dummies are also exposed as main.discussion_collection,
+    main.user_collection and main.plans_collection so tests can inspect them.
     """
     dummy_discussion = DummyCollection()
     dummy_user = DummyCollection()
     dummy_plans = DummyCollection() # For plans
-    monkeypatch.setattr(main, "discussion_collection", dummy_discussion)
-    monkeypatch.setattr(main, "user_collection", dummy_user)
-    monkeypatch.setattr(main, "plans_collection", dummy_plans) # Patch plans_collection
+    monkeypatch.setattr(
+        main,
+        "get_db_collections",
+        lambda: (dummy_discussion, dummy_user, dummy_plans),
+    )
+    monkeypatch.setattr(main, "discussion_collection", dummy_discussion, raising=False)
+    monkeypatch.setattr(main, "user_collection", dummy_user, raising=False)
+    monkeypatch.setattr(main, "plans_collection", dummy_plans, raising=False)
     yield
 
 # ─── Tests ────────────────────────────────────────────────────────────────────
